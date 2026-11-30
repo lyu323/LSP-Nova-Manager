@@ -40,7 +40,7 @@ object SeedScheme {
      * The Winged Victory's patina — the deepest of the eight tones in `ic_winged_victory.xml` — and
      * the app's identity colour when nothing else is chosen.
      */
-    const val DEFAULT_SEED: Int = 0xFF6ABFCF.toInt()
+    const val DEFAULT_SEED: Int = 0xFF4A7BF0.toInt()
 
     /**
      * Presets worth offering before someone reaches for the wheel.
@@ -51,6 +51,7 @@ object SeedScheme {
     val PRESETS: List<Int> =
         listOf(
             DEFAULT_SEED,
+            0xFF12B5A5.toInt(),
             0xFF4C6FFF.toInt(),
             0xFF7C4DFF.toInt(),
             0xFFD4467A.toInt(),
