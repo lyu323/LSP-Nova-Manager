@@ -26,19 +26,6 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Setup Ninja
-        uses: seanmiddleditch/gha-setup-ninja@v6
-        with:
-          version: 1.12.1
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: latest
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Build libxposed dependencies
         run: |
           echo 'org.gradle.caching=true' >> ~/.gradle/gradle.properties
