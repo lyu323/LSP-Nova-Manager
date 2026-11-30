@@ -13,9 +13,9 @@
     <string name="panels_ball_open">打开导航</string>
     <string name="panels_ball_close">关闭导航</string>
 
-    <string name="status_active">已激活</string>
-    <string name="status_degraded">异常</string>
-    <string name="status_inactive">未激活</string>
+    <string name="status_active">已激活 · 框架运行中</string>
+    <string name="status_degraded">异常 · 查看系统状态</string>
+    <string name="status_inactive">未激活 · 点主页查看刷入方法</string>
     <string name="status_mismatched">版本不匹配</string>
     <string name="status_checking">正在检查…</string>
     <string name="status_open_details">查看系统状态</string>
@@ -116,7 +116,7 @@
     <string name="modules_incompatible">需要 libxposed API %1$d，此框架未提供。</string>
     <string name="modules_incompatible_legacy">需要 Xposed API %1$d，本框架未提供该版本。</string>
     <string name="modules_api_behind">针对 libxposed API %1$d 构建。API %2$d 更改了接口，此模块可能无法完全工作。</string>
-    <string name="modules_no_daemon">Vector 未运行，因此无法列出模块。请从主页打开系统状态查看原因。</string>
+    <string name="modules_no_daemon">Vector 框架未运行，所以看不到模块列表。\n\n最常见原因：只安装了「管理器 APK」，但没有刷入 Zygisk 框架本体。请按顺序检查：\n① 到「主页 → 系统状态」看具体原因\n② 在 Root 管理器里刷入完整的 Vector 框架 zip 并重启\n③ 确认 Zygisk Next 已启用且版本兼容\n④ 不要和官方闭源 LSPosed 或其它分支混装、覆盖安装\n\n本应用是定制版管理器，本身不包含框架。</string>
 
     <string name="web_open_external">在浏览器中打开</string>
 

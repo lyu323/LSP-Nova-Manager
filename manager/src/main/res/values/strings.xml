@@ -206,7 +206,7 @@
     <string name="modules_incompatible">Needs libxposed API %1$d, which this framework does not provide.</string>
     <string name="modules_incompatible_legacy">Needs Xposed API %1$d, which this framework does not provide.</string>
     <string name="modules_api_behind">Built for libxposed API %1$d. API %2$d changed the interface, so this module may not work fully.</string>
-    <string name="modules_no_daemon">Vector is not running, so the module list is unavailable. Open system status from Home to see why.</string>
+    <string name="modules_no_daemon">The Vector framework is not running, so the module list is unavailable.\n\nMost often this means only the manager APK was installed, without flashing the Zygisk framework.\n1) Open Home → System status for the exact cause\n2) Flash the full Vector framework zip in your root manager and reboot\n3) Make sure Zygisk Next is enabled and compatible\n4) Do not mix or overwrite builds from different LSPosed branches\n\nThis app is a customized manager; it does not contain the framework itself.</string>
 
     <!-- Built-in web viewer -->
     <string name="web_open_external">Open in browser</string>
