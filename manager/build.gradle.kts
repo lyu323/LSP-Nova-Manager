@@ -37,7 +37,11 @@ kotlin {
 // read them through Project.getProperties, deprecated in Gradle 9 and gone in Gradle 10, and 1.4
 // is its last release, so the deprecation warning it printed four times per build had no version
 // to upgrade to.
-val keystore = providers.gradleProperty("androidStoreFile").map { rootProject.file(it) }.orNull
+val propKeystore = providers.gradleProperty("androidStoreFile").map { rootProject.file(it) }.orNull
+val bundledKeystore = rootProject.file("manager/lightclean.keystore")
+// 轻净定制：签名随仓库分发，CI / 本地每次都一致，不再与旧定制版签名冲突
+val keystore = if (propKeystore?.exists() == true) propKeystore
+               else if (bundledKeystore.exists()) bundledKeystore else null
 val signed = keystore?.exists() == true
 
 if (!signed) {
@@ -62,7 +66,8 @@ android {
     }
 
     defaultConfig {
-        applicationId = defaultManagerPackageName
+        // 独立包名：不与官方 org.lsposed.manager 或旧定制版冲突；namespace 保持原值以保留 R 类
+        applicationId = "com.lyu323.lightclean.manager"
         // Which build this manager is: the repository on CI, the machine when built locally from
         // a modified tree, and the short commit either way. See GitCommitHashValueSource.
         // The version code is `git rev-list --count origin/master`, so a branch build and the
@@ -117,9 +122,9 @@ android {
     if (signed) {
         signingConfigs.create("apksign") {
             storeFile = keystore
-            storePassword = providers.gradleProperty("androidStorePassword").orNull
-            keyAlias = providers.gradleProperty("androidKeyAlias").orNull
-            keyPassword = providers.gradleProperty("androidKeyPassword").orNull
+            storePassword = providers.gradleProperty("androidStorePassword").orNull ?: "android"
+            keyAlias = providers.gradleProperty("androidKeyAlias").orNull ?: "androiddebugkey"
+            keyPassword = providers.gradleProperty("androidKeyPassword").orNull ?: "android"
         }
     }
 

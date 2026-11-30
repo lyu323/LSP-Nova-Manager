@@ -1,48 +1,57 @@
-# 定制版：功能清单与故障排查
+# 轻净 LSPosed 管理器 · 定制说明（v2.0.0-custom）
 
-## 截图「Vector 未运行，因此无法列出模块」是什么意思
+## 装不上 / 签名冲突（已修）
 
-**你装的是管理器 APK，不是框架。** 管理器只是 UI 壳，真正让模块生效的是
-Zygisk 模块（daemon + native + xposed）。只装 Manager 时 daemon 根本没起来，模块列表自然是空的。
+之前的定制版与旧定制版同包名 `org.matrix.vector.manager`，但每次 CI 用 AGP 默认
+debug key（runner 全新）→ **签名不一致**，vivo 提示「软件包与现有软件包存在冲突」。
 
-按顺序做：
+修复：
 
-1. 打开本应用 **主页 → 系统状态**，看框架给出的具体原因（已把空状态文案改成这段引导）
-2. 在 KernelSU / Magisk 里刷入**完整的 Vector 框架 zip**，然后**重启**
-   - 用上游官方 Release（推荐，已签名验证），或在 Actions 里跑本仓库的 `Build Framework Zip`
-   - `./gradlew zipAll` 本地构建也可以
-3. 确认 **Zygisk Next 已启用**且版本兼容（截图里 1.5.2 可用）
-4. **不要和官方闭源 LSPosed 2.2.2 / API 102 混装或覆盖安装** —— 不同分支签名与框架名不同，
-   先卸载、重启，再刷入其中一套
-5. 框架起来后，本应用模块页就会列出模块；再回头在 LSPosed 里启用「轻净」并勾选作用域
+| 改动 | 效果 |
+| --- | --- |
+| `applicationId` → `com.lyu323.lightclean.manager` | 与官方 `org.lsposed.manager`、旧定制版都不冲突，可直接装 |
+| `namespace` 保持 `org.matrix.vector.manager` | R / BuildConfig 包名不变，源码不用大改，不破坏构建 |
+| `manager/lightclean.keystore` 随仓库分发 | `build.gradle.kts` 自动优先用它，CI / 本地签名永远一致，以后可覆盖升级 |
 
-> 如果你原来用的是官方闭源版（截图里 `LSPosed 2.2.2 (7954) / API 102`），
-> 直接继续用那套更省事；本定制版 Manager 主要给刷了开源 Vector 框架的人用。
+> 这是**开发用签名**，不含私密凭证；提交到仓库正是为了让签名固定。
 
-## 已落地的 UI / 功能定制
+## 改名与 UI
 
-| 项目 | 文件 | 效果 |
-| --- | --- | --- |
-| 应用名 | `manager/.../values/strings.xml` | Vector 轻净定制版 |
-| 默认主题色 | `manager-ui/.../SeedScheme.kt` | 蓝 `#4A7BF0`，预设扩到 9 色 |
-| 启动图标背景 | `values{,-night}/colors.xml` | 亮蓝 / 暗蓝 |
-| 空状态引导 | `values-zh-rCN/strings.xml` | 「未运行」页给出 4 步可操作排查 |
-| 状态文案 | 同上 | 已激活 / 未激活 / 异常 都带下一步提示 |
-| 中文文档 | `README_CN.md` / `CUSTOMIZATION.md` / 本文件 | 源码定位、构建、诊断 |
-| Manager 构建 | `.github/workflows/build-manager.yml` | 一键产出 Manager APK，CI 已验证成功 |
-| 完整框架构建 | `.github/workflows/build-framework.yml` | `workflow_dispatch` 产出 Zygisk zip |
+- 应用名：`Vector 轻净定制版` → **「轻净 LSPosed 管理器」**
+- **修复首页竖排崩坏**：之前把 `status_inactive` 等状态标题改成了长句，
+  撑爆了单行大标题组件。现在状态标题恢复短文案，长排查引导只放在
+  `modules_no_daemon`（模块页多行文本，显示正常）。
+- 首页新增 **「轻净增强」卡片**（`LightCleanExtras.kt`）：仿官方概览页显示
+  设备 / 系统 / 架构，附「复制诊断信息」按钮，并提示框架未激活时去系统状态。
+- 主题：默认蓝 `#4A7BF0`，预设 9 色；启动图标亮蓝 / 暗蓝。
 
-## 还能继续加什么（都在 manager 层，安全）
+## 为什么「Vector 未运行 / 模块列表空」
 
-- 状态页加「复制诊断信息」按钮（把版本 / API / Root 方案 / Zygisk 状态一键复制）
-- 模块页空状态加「跳到系统状态」按钮
-- 设置页加主题预设快捷切换、AMOLED 开关置顶
-- 加一个「关于」页：上游链接、GPL-3.0 声明、定制项清单
-- 日志页加按模块过滤与导出
+**你装的是 Manager APK，不是框架。** 管理器只是 UI 壳，没有 Zygisk 框架 daemon
+就起不来。你设备上官方 `LSPosed 2.2.2 (7954) / API 102` 是**已激活**的，
+继续用官方管理器即可；这个定制版是独立工具，**不要混装 / 覆盖装**。
 
-这些只动 `manager` / `manager-ui` 的 Compose 代码，不碰 `daemon` / `zygisk` / `native` / `xposed`，
-不会破坏 libxposed API 102 兼容性。改完跑 `./gradlew :manager:assembleDebug` 验证即可。
+要让定制版自己接管框架：在 Actions 跑 `Build Framework Zip` 产出完整
+Zygisk zip → 在 KSU / Magisk 里刷入 → 重启。注意不同分支不要覆盖安装。
 
-## 许可证
+## 保留的源码定位
+
+| 想要改什么 | 文件 |
+| --- | --- |
+| 应用名 | `manager/src/main/res/values/strings.xml` |
+| 状态文案 | `manager/src/main/res/values{,-zh-rCN}/strings.xml` |
+| 主题预设 | `manager-ui/.../theme/SeedScheme.kt` |
+| 首页增强卡片 | `manager/.../ui/screens/home/LightCleanExtras.kt` |
+| 图标背景 | `manager/src/main/res/values{,-night}/colors.xml` |
+| 签名 | `manager/lightclean.keystore` + `manager/build.gradle.kts` |
+| 独立包名 | `manager/build.gradle.kts` 的 `applicationId` |
+
+框架核心 `daemon / zygisk / native / xposed` 一行没动，保持 libxposed API 102 兼容。
+
+## 构建
+
+- Manager APK：Actions → `Build Manager APK`（CI 已验证成功）
+- 完整框架 zip：Actions → `Build Framework Zip`
+- 本地：`./gradlew :manager:assembleDebug` / `./gradlew zipAll`
 
 GPL-3.0，保留上游 LICENSE 与全部版权声明，再分发必须同样开源。

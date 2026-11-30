@@ -308,7 +308,8 @@ fun HomeScreen(
                         onOpenProfile = { c -> open(c.profileUrl ?: GitHubRepository.REPO_URL) },
                     )
 
-                    item { Spacer(Modifier.height(24.dp)) }
+                    item { LightCleanExtrasCard() }
+            item { Spacer(Modifier.height(24.dp)) }
                 }
             }
 
