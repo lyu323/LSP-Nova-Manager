@@ -17,6 +17,18 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      # libxposed 上游组织已停用，改用维护者镜像，路径与上游 CI 一致
+      - name: Checkout libxposed/api
+        uses: actions/checkout@v4
+        with:
+          repository: JingMatrix/libxposed-api
+          path: libxposed/api
+      - name: Checkout libxposed/service
+        uses: actions/checkout@v4
+        with:
+          repository: JingMatrix/libxposed-service
+          path: libxposed/service
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
