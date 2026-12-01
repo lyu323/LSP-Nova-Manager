@@ -92,6 +92,25 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+      - name: Fix buildscript repositories (BouncyCastle BOM)
+        run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/init.gradle <<'EOF'
+          gradle.beforeProject { p ->
+              p.buildscript.repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          settingsEvaluated { s ->
+              s.pluginManagement.repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          EOF
+          cat ~/.gradle/init.gradle
+
 
       - name: Configure Gradle properties
         run: |

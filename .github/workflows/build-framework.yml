@@ -36,6 +36,25 @@ jobs:
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
+      - name: Fix buildscript repositories (BouncyCastle BOM)
+        run: |
+          mkdir -p ~/.gradle
+          cat > ~/.gradle/init.gradle <<'EOF'
+          gradle.beforeProject { p ->
+              p.buildscript.repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          settingsEvaluated { s ->
+              s.pluginManagement.repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          EOF
+          cat ~/.gradle/init.gradle
+
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
       - name: Use system CMake and Ninja (C++20 modules)
