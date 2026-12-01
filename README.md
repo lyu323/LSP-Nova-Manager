@@ -1,121 +1,63 @@
-<div align="center">
+# LSP Nova · 完整 LSP 模块管理器
 
-# Vector Framework
+> 这不是演示壳。它是 **JingMatrix/Vector（原 LSPosed 活跃续作）完整源码的定制 fork**，
+> 已同步到上游最新提交 `7afa2b83a37c`（2026-11-30），保留了全部模块管理能力，
+> 并做了中文、品牌色、首页增强卡片与新手向文案的界面定制。GPL-3.0。
 
-**A high-performance ART hooking framework for modern Android**
+## 📦 下载（只下最新这两个）
 
-[![Build](https://img.shields.io/github/actions/workflow/status/JingMatrix/Vector/core.yml?branch=master&event=push&logo=github&label=Build)](https://github.com/JingMatrix/Vector/actions/workflows/core.yml?query=event%3Apush+branch%3Amaster+is%3Acompleted)
-[![Crowdin](https://img.shields.io/badge/Localization-Crowdin-blueviolet?logo=Crowdin)](https://crowdin.com/project/lsposed_jingmatrix)
-[![Download](https://img.shields.io/github/v/release/JingMatrix/Vector?color=orange&logoColor=orange&label=Download&logo=DocuSign)](https://github.com/JingMatrix/Vector/releases/latest)
-[![Total](https://shields.io/github/downloads/JingMatrix/Vector/total?logo=Bookmeter&label=Counts&logoColor=yellow&color=yellow)](https://github.com/JingMatrix/Vector/releases)
+| 文件 | 直链 | 用途 |
+| :-- | :-- | :-- |
+| 管理器 APK | **https://github.com/lyu323/LSP-Nova-Manager/releases/latest/download/LSP-Nova-Manager.apk** | 手机上装它，管模块 |
+| 完整框架包 | **https://github.com/lyu323/LSP-Nova-Manager/releases/latest/download/LSP-Nova-Framework.zip** | Root 管理器里刷它，框架才激活 |
 
-</div>
+> 也可以打开 https://github.com/lyu323/LSP-Nova-Manager/releases/latest 手动挑附件。
 
----
+## ✅ 它是完整的，能做什么
 
-### Introduction
+| 功能 | 说明 |
+| :-- | :-- |
+| 模块管理 | 列出已安装模块、启用 / 停用、查看版本与更新 |
+| 作用域 | 逐模块勾选「对哪些 App 生效」，支持搜索与批量选 |
+| 框架状态 | 已激活 / 版本不匹配 / SELinux / dex2oat / API 版本逐项体检 |
+| 日志 | 详细日志、崩溃堆栈、日志导出与分享 |
+| 模块仓库 | 在线仓库浏览、Release 说明、下载安装模块 |
+| 更新与安装 | 框架更新、管理器安装、模块安装、备份恢复、快捷方式 |
+| 故障排查 | 一键生成诊断信息、常见问题指引 |
+| 界面 | Material 3 Expressive、9 色主题预设、深浅色 / AMOLED、中文界面 |
 
-Vector is a Zygisk module providing an ART hooking framework that maintains API consistency with the original Xposed. It is engineered on top of [LSPlant](https://github.com/JingMatrix/LSPlant) to deliver a stable, native-level instrumentation environment.
+源码位置：`manager/`（69 个 Kotlin 文件）+ `manager-ui/`（Compose 组件库）+ `daemon/` `zygisk/` `native/` `xposed/`（框架核心，一行未动）。
 
-The framework allows modules to modify system and application behavior in-memory. Because no APK files are modified, changes are non-destructive, easily reversible via reboot, and compatible across various ROMs and Android versions.
+## 🚀 新手 4 步（按顺序做，别跳）
 
----
+1. **刷框架**：下载上面的 `LSP-Nova-Framework.zip`，打开 Magisk / KernelSU / APatch → 模块 → 从本地安装 → 选中 zip → **重启**。
+   （Magisk 用户先在设置里打开 Zygisk）
+2. **开管理器**：装 `LSP-Nova-Manager.apk`，重启后从通知栏或桌面图标打开，首页应显示「已激活」。
+3. **装模块**：在「模块仓库」里挑模块下载安装，或直接安装模块 APK。
+4. **勾选 + 选作用域**：在「模块」页打开模块开关 → 进入模块 → 选「作用域」→ 勾选目标 App → 生效。
 
-### Compatibility
+⚠️ **只装 APK 不刷框架，会显示「未激活 / 模块列表为空」**——管理器是控制台，框架本体是那个 zip。
+本仓库使用独立包名 `com.lyu323.lightclean.manager` 与随仓库分发的固定签名，**不要与官方 Vector 管理器混装**；
+版本更新是覆盖安装，不会多出一个图标。
 
-Vector supports devices running **Android 8.1 through Android 17 Beta**.
+## 🔧 自己构建（GitHub Actions，无需本地环境）
 
-> [!TIP]
-> This framework requires a recent installation of Magisk or KernelSU with Zygisk enabled.
+在 https://github.com/lyu323/LSP-Nova-Manager/actions 手动运行：
 
----
+- `Build Manager APK` → 编译 `:manager:assembleDebug`，产出 APK 并发布到 Releases
+- `Build Framework Zip` → 编译 `zipAll`，产出完整 Zygisk 刷写包并发布到同一 Release
 
-### Installation
+本地：
 
-1. Download the latest release as a system module.
-2. Install the module via your root manager (Magisk/KernelSU).
-3. Ensure a Zygisk environment (e.g., [NeoZygisk](https://github.com/JingMatrix/NeoZygisk)).
-4. Reboot the device.
-5. Access management settings via the system notification.
+```bash
+git clone --recurse-submodules https://github.com/lyu323/LSP-Nova-Manager.git
+./gradlew :manager:assembleDebug   # 管理器 APK
+./gradlew zipAll                   # 完整框架 zip（需要 NDK / CMake / Ninja）
+```
 
----
+## 📄 依据与协议
 
-### Downloads
-
-| Channel | Source |
-| :--- | :--- |
-| **Stable Releases** | [GitHub Releases](https://github.com/JingMatrix/Vector/releases) |
-| **Canary (CI) Builds** | [GitHub Actions](https://github.com/JingMatrix/Vector/actions/workflows/core.yml?query=branch%3Amaster) |
-
-> [!NOTE]
-> Debug builds are recommended for users encountering issues or performing troubleshooting.
-> We encourage users to test CI builds to help us identify bugs and accelerate development.
-
-> [!CAUTION]
-> GitHub requires users to be **logged in** to download CI artifacts.
->
-> The link above is filtered to show only `master` branch builds.
-> Please note that builds from Pull Requests (PRs) are often unstable and potentially unsafe (depending on the authors); we recommend staying on the `master` branch for verified builds, unless you are asked to help our debugging sessions.
-
----
-
-### Support and Contribution
-
-If you encounter issues or wish to help improve the project, please refer to the resources below.
-
-*   **Troubleshooting:** Consult the [guide](https://github.com/JingMatrix/Vector/issues/123) before reporting bugs.
-*   **Discussions:** Join our community on [GitHub Discussions](https://github.com/JingMatrix/Vector/discussions).
-*   **Localization:** Help translate the project via [Crowdin](https://crowdin.com/project/lsposed_jingmatrix).
-
-> [!IMPORTANT]
-> Bug reports are only accepted if they are based on the **latest debug build**.
->
-> *Notice for Chinese speakers:*
->
-> 为了提高沟通效率，本项目仅接受英文 Issue。请使用 [DeepL](https://www.deepl.com/zh/translator) 或其他翻译工具提交您的反馈。
-
----
-
-### Developer Resources
-
-Vector supports both legacy and modern hooking standards to ensure broad module compatibility.
-
-*   [Legacy Xposed API](https://api.xposed.info/)
-*   [Modern libxposed API](https://github.com/JingMatrix/libxposed-api)
-*   [Xposed Module Repository](https://github.com/Xposed-Modules-Repo)
-
-> [!NOTE]
-> Vector supports the `libxposed` API via two git submodules: the [module API](./xposed/) and the [service API](./services/).
->
-> A successful GitHub Actions build of the [master](https://github.com/JingMatrix/Vector/tree/master) branch indicates that Vector fully supports these APIs at those specific commits.
-> Developers are suggested to check out the same commits as Vector.
-
----
-
-### Credits
-
-This project is made possible by the following open-source contributions:
-
-*   [Magisk](https://github.com/topjohnwu/Magisk/): The foundation of Android customization.
-*   [LSPlant](https://github.com/JingMatrix/LSPlant): The core ART hooking engine.
-*   [XposedBridge](https://github.com/rovo89/XposedBridge): The standard Xposed APIs.
-*   [Dobby](https://github.com/JingMatrix/Dobby): Inline hooking implementation.
-*   [LSPosed](https://github.com/LSPosed/LSPosed): Upstream source.
-*   [EdXposed](https://github.com/ElderDrivers/EdXposed): Upstream source, before LSPosed.
-*   [xz-embedded](https://github.com/tukaani-project/xz-embedded): Library decompression utilities.
-
-<details>
-<summary>Legacy and Historical Dependencies</summary>
-
-- ~~[Riru](https://github.com/RikkaApps/Riru)~~
-- ~~[SandHook](https://github.com/ganyao114/SandHook/)~~
-- ~~[YAHFA](https://github.com/rk700/YAHFA)~~
-- ~~[dexmaker](https://github.com/linkedin/dexmaker)~~
-- ~~[DexBuilder](https://github.com/LSPosed/DexBuilder)~~
-</details>
-
----
-
-### License
-
-Vector is licensed under the [GNU General Public License v3](http://www.gnu.org/copyleft/gpl.html).
+- 上游：https://github.com/JingMatrix/Vector （最新提交 `7afa2b83a37c`，v2.2 起支持 Android 17）
+- 本仓库：完整源码 fork + 界面定制，框架核心保持 libxposed API 兼容
+- 协议：GPL-3.0，保留上游 LICENSE 与全部版权声明
+- 更细的定制说明见 [EXTRAS_CN.md](EXTRAS_CN.md) 与 [CUSTOMIZATION.md](CUSTOMIZATION.md)
