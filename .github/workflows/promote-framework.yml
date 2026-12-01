@@ -1,0 +1,45 @@
+name: Promote Framework Zip
+
+on:
+  workflow_dispatch:
+    inputs:
+      canary_tag:
+        description: 'canary tag produced by Core'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download canary Release zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.canary_tag }}
+        run: |
+          mkdir -p out
+          gh release download "$TAG" -p '*Release*.zip' -D out
+          ZIP=$(ls out/*.zip | head -n 1)
+          cp "$ZIP" /tmp/LSP-Nova-Framework.zip
+          ls -lh /tmp/LSP-Nova-Framework.zip
+          gh release view v3.0.1 >/dev/null 2>&1 || \
+            gh release create v3.0.1 --latest \
+              --title "LSP Nova 完整管理器 v3.0.1" \
+              --notes "完整模块管理器与配套 Zygisk 框架刷写包。"
+          gh release upload v3.0.1 /tmp/LSP-Nova-Framework.zip --clobber
+          echo "https://github.com/${{ github.repository }}/releases/latest/download/LSP-Nova-Framework.zip"
+      - name: Mirror zip to framework branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan framework-tmp
+          git rm -rf . >/dev/null 2>&1 || true
+          mkdir -p zip
+          cp /tmp/LSP-Nova-Framework.zip zip/LSP-Nova-Framework.zip
+          git add zip/LSP-Nova-Framework.zip
+          git commit -m "assets: mirror framework zip [skip ci]"
+          git push -f origin framework-tmp:framework

@@ -58,7 +58,9 @@ jobs:
           (cd libxposed/service && ./gradlew publishToMavenLocal)
 
       - name: Build full Zygisk zip
-        run: ./gradlew zipAll --stacktrace
+        run: |
+          set -o pipefail
+          ./gradlew zipAll --stacktrace 2>&1 | tee build.log
 
       - name: Collect zip
         run: |
@@ -103,10 +105,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "Build failed. See the job log above." > ci-diagnostics.txt
+          [ -f build.log ] || echo "(no build log captured)" > build.log
+          cp build.log /tmp/ci-build.log
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -B ci-logs
-          git add -f ci-diagnostics.txt
-          git commit -m "ci: diagnostics" || true
+          cp /tmp/ci-build.log ci-build.log
+          git add -f ci-build.log
+          git commit -m "ci: build diagnostics" || true
           git push -f origin ci-logs || true

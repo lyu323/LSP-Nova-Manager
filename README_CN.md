@@ -10,7 +10,7 @@
 
 | 文件 | 直链 |
 | --- | --- |
-| 管理器 APK | https://github.com/lyu323/LSPosed-Vector-Custom/releases/latest |
+| 管理器 APK | https://github.com/lyu323/LSP-Nova-Manager/releases/latest/download/LSP-Nova-Manager.apk |
 
 主模块（轻净 · 广告精简）与 KSU 刷写包：
 https://github.com/lyu323/LSPosed-AdCleaner/releases/latest
@@ -27,7 +27,7 @@ https://github.com/lyu323/LSPosed-AdCleaner/releases/latest
 ## 构建
 
 ```bash
-git clone --recurse-submodules https://github.com/lyu323/LSPosed-Vector-Custom.git
+git clone --recurse-submodules https://github.com/lyu323/LSP-Nova-Manager.git
 ./gradlew :manager:assembleDebug   # 仅 Manager APK
 ./gradlew zipAll                   # 完整 Zygisk 框架 zip
 ```
