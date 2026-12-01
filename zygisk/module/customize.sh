@@ -56,13 +56,54 @@ extract() {
 VERSION=$(grep_prop version "${TMPDIR}/module.prop")
 ui_print "- Vector version ${VERSION}"
 
-# Disable existing LSPosed installation
-LSPOSED_DIR="/data/adb/modules/zygisk_lsposed"
-if [ -d "$LSPOSED_DIR" ]; then
+# ---------------------------------------------------------------------------
+# Disable EVERY other LSPosed-family framework.
+#
+# Vector and LSPosed (any flavour: Zygisk / Riru / the closed-source 2.2.x)
+# share the SAME daemon data dir /data/adb/lspd -- modules_config.db,
+# .cli_sock, lock, manager.apk. Only ONE of them can own it at a time.
+# The old script only looked for the fixed folder "zygisk_lsposed"; newer
+# builds use a different module id, escaped this check, and both frameworks
+# stayed enabled. The already-active LSPosed then won the race, Vector's daemon
+# never started, and the manager kept showing "not activated".
+#
+# So: read each installed module.prop, disable by id AND by display name.
+# Zygisk Next is deliberately NOT matched (it is the Zygisk implementation,
+# not an LSPosed framework) and must stay enabled.
+# We only create the "disable" marker, never delete module data, so you can
+# switch back at any time by removing it / toggling the switch in your root app.
+# ---------------------------------------------------------------------------
+SELF_MODULE_ID="zygisk_vector"
+DISABLED_LIST=""
+DISABLED_COUNT=0
+for MDIR in /data/adb/modules/*; do
+    [ -d "$MDIR" ] || continue
+    MPROP="$MDIR/module.prop"
+    [ -f "$MPROP" ] || continue
+    MID=$(grep_prop id "$MPROP")
+    MNAME=$(grep_prop name "$MPROP")
+    [ "$MID" = "$SELF_MODULE_ID" ] && continue
+    IS_LSPOSED=0
+    case "$MID" in
+        zygisk_lsposed*|riru_lsposed*|lsposed*) IS_LSPOSED=1 ;;
+    esac
+    case "$MNAME" in
+        *LSPosed*|*lsposed*) IS_LSPOSED=1 ;;
+    esac
+    [ "$IS_LSPOSED" = 1 ] || continue
+    [ -f "$MDIR/disable" ] || touch "$MDIR/disable"
+    DISABLED_LIST="$DISABLED_LIST $MID"
+    DISABLED_COUNT=$((DISABLED_COUNT + 1))
+done
+if [ "$DISABLED_COUNT" -gt 0 ]; then
     ui_print "*********************************************************"
-    ui_print "LSPosed installation detected, disabling it for Vector"
-    touch "$LSPOSED_DIR/disable"
+    ui_print "! Disabled $DISABLED_COUNT conflicting LSPosed framework(s):"
+    ui_print "! $DISABLED_LIST"
+    ui_print "! Both frameworks share /data/adb/lspd -- only one can be active."
+    ui_print "! A REBOOT IS REQUIRED or Vector will stay NOT ACTIVATED."
     ui_print "*********************************************************"
+else
+    ui_print "- No conflicting LSPosed framework found"
 fi
 
 # 1. Map architecture to standard ABI paths, eliminating duplicate logic
@@ -140,3 +181,7 @@ if [ "$(grep_prop ro.maple.enable)" = "1" ]; then
 fi
 
 ui_print "- Welcome to Vector!"
+ui_print "*********************************************************"
+ui_print "! REMINDER: REBOOT NOW. Until you reboot, the manager will still show"
+ui_print "! 'not activated' and the system status page will show SELinux not loaded."
+ui_print "*********************************************************"
